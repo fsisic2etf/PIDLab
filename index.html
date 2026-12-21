@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PID Lab · Control simulator</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><nav>
+<div class="logo"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#54e5bb" stroke="none"/><path d="M5 19h6l4-11 6 20 4-11h6" stroke="#0b1719" stroke-width="2.6"/></svg>PID<span>Lab</span></div>
+<div class="row"><button id="guide"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Guide</button>
+<button class="primary" id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Export CSV</button></div>
+</nav></header>
+<main>
+<div class="intro"><h1>Step response</h1><span id="status" role="status"></span>
+<div class="push row"><select id="plant" aria-label="Plant model"></select><select id="duration" aria-label="Time window"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="40">40 s</option></select></div></div>
+<div class="layout">
+<section class="scope">
+<div class="between"><div class="tabs"><button id="output" aria-pressed="true">Output</button><button id="control" aria-pressed="false">Control signal</button></div>
+<button id="freeze"><svg viewBox="0 0 24 24"><path d="M3 7h13l-4-4m9 14H8l4 4"/></svg><span>Compare</span></button></div>
+<div class="legend"><span id="trace">Response y(t)</span><span id="target">Setpoint r(t)</span><span id="previous" hidden></span></div>
+<div class="plot"><canvas id="chart" aria-label="Simulated signal versus time" role="img"></canvas><div id="tip" hidden></div></div>
+<div class="axis">Time (s)</div>
+</section>
+<section class="panel">
+<div class="between"><h2>Controller</h2><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset</button></div>
+<select id="preset" aria-label="Controller preset"><option>Balanced PID</option><option>Proportional only</option><option>PI controller</option><option>Fast response</option><option>High damping</option><option disabled>Custom tuning</option></select>
+<div id="gains"></div>
+</section>
+</div>
+<div class="metrics"></div>
+<footer><div>Plant model <b id="equation"></b></div><div>PID Lab &nbsp; / &nbsp; <a href="https://github.com/fsisic2etf">Faris Šišić</a></div></footer>
+</main>
+<dialog><div class="between"><h2>Lab guide</h2><form method="dialog"><button>Close</button></form></div>
+<h3>Try a first experiment</h3>
+<p>Choose Proportional only and click Compare. Switch to Balanced PID. Watch the offset disappear, then increase Kd to damp the oscillations. Compare holds the original gains while both curves use the same plant, setpoint and time window.</p>
+<h3>How the loop works</h3>
+<p>A step of size r is applied at t = 0. The plant starts at rest. The controller uses e = r − y and u = Kp e + Ki ∫e dt − Kd dy/dt. Differentiating the measurement avoids a derivative kick at the step.</p>
+<p>Kp reacts to the present error. Ki accumulates past error and can remove steady offset. Kd opposes rapid output changes. Too much integral action can destabilize the loop.</p>
+<h3>Reading the results</h3>
+<p>Rise time measures the first crossing from 10% to 90% of the target. Overshoot uses the highest value in the visible interval. Settling time uses a ±2% band through the end of the simulation with at least 0.5 s inside. A dash means the metric is unavailable. Try a longer window.</p>
+<p>Steady-state error is the theoretical final offset as a percentage of the target. Stability comes from the closed-loop characteristic polynomial. All values describe the output even in the control signal view.</p>
+<p>These are normalized, continuous, linear models with ideal actuators. Integration uses RK4 with a 5 ms step. Use for learning, not direct hardware tuning.</p></dialog>
+<script src="model.js"></script><script src="app.js"></script></body></html>
